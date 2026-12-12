@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, effect, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { StatsService } from '../../../core/services/stats.service';
@@ -15,7 +15,7 @@ import { RestaurantStats } from '../../../core/models/stats.model';
 export class DashboardComponent implements OnInit {
   private statsService = inject(StatsService);
   private ctx = inject(RestaurateurContextService);
-
+private readonly cdr = inject(ChangeDetectorRef);
   stats?: RestaurantStats;
   loading = true;
   error = '';
@@ -37,8 +37,12 @@ export class DashboardComponent implements OnInit {
   private loadStats(restaurantId?: string) {
     this.loading = true;
     this.statsService.getRestaurantStats(restaurantId).subscribe({
-      next: (s) => { this.stats = s; this.loading = false; },
-      error: (e) => { this.error = e.error?.message || 'Erreur de chargement'; this.loading = false; },
+      next: (s) => { this.stats = s; this.loading = false;
+        this.cdr.markForCheck();
+       },
+      error: (e) => { this.error = e.error?.message || 'Erreur de chargement'; this.loading = false;
+        this.cdr.markForCheck();
+       },
     });
   }
 }
